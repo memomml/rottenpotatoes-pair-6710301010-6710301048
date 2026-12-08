@@ -25,4 +25,9 @@ class StringCalculatorTest {
   void multipleCommaSeparatedNumbersReturnTheirSum() {
     assertThat(StringCalculator.add("1,2,3,4")).isEqualTo(10);
   }
+
+  @Test
+  void newlineAndCommaDelimitersAreSupported() {
+    assertThat(StringCalculator.add("1\n2,3")).isEqualTo(6);
+  }
 }
