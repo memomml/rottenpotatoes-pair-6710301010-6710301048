@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** Black-box tests written from the Javadoc contract of ReleasePolicy, boundary values first. */
 class ReleasePolicyTest {
@@ -51,5 +53,15 @@ class ReleasePolicyTest {
         .isInstanceOf(NullPointerException.class);
     assertThatThrownBy(() -> ReleasePolicy.isAllowed(null, Rating.G))
         .isInstanceOf(NullPointerException.class);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "1968-10-31, false",
+    "1968-11-01, true",
+    "1968-11-02, true"
+  })
+  void requiresRatingAroundBoundary(LocalDate date, boolean expected) {
+    assertThat(ReleasePolicy.requiresRating(date)).isEqualTo(expected);
   }
 }
