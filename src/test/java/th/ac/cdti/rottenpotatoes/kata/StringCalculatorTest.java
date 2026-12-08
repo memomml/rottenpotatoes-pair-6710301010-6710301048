@@ -15,4 +15,9 @@ class StringCalculatorTest {
   void singleNumberReturnsItsValue() {
     assertThat(StringCalculator.add("1")).isEqualTo(1);
   }
+
+  @Test
+  void twoCommaSeparatedNumbersReturnTheirSum() {
+    assertThat(StringCalculator.add("1,2")).isEqualTo(3);
+  }
 }
