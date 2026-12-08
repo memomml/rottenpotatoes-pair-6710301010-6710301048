@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class MovieTest {
 
@@ -66,5 +68,22 @@ class MovieTest {
     Movie a = new Movie("aladdin", Rating.G, "", LocalDate.of(1992, 11, 25));
     Movie b = new Movie("Beauty and the Beast", Rating.G, "", LocalDate.of(1991, 11, 22));
     assertThat(a).isLessThan(b);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "1929-12-31, false",
+    "1930-01-01, true",
+    "1930-01-02, true"
+  })
+  void releaseDateBoundaryAround1930(LocalDate releaseDate, boolean accepted) {
+    if (accepted) {
+      Movie movie = new Movie("Boundary Film", Rating.G, "", releaseDate);
+      assertThat(movie.releaseDate()).isEqualTo(releaseDate);
+    } else {
+      assertThatThrownBy(() -> new Movie("Boundary Film", Rating.G, "", releaseDate))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("1930");
+    }
   }
 }
