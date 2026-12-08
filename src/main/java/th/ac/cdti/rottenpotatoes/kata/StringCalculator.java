@@ -15,10 +15,10 @@ public final class StringCalculator {
     if (input.isEmpty()) {
       return 0;
     }
-    String[] parts = input.split(",");
-    if (parts.length == 2) {
-      return Integer.parseInt(parts[0]) + Integer.parseInt(parts[1]);
+    int sum = 0;
+    for (String part : input.split(",")) {
+      sum += Integer.parseInt(part);
     }
-    return Integer.parseInt(parts[0]);
+    return sum;
   }
 }

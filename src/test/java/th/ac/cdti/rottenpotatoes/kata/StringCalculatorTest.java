@@ -20,4 +20,9 @@ class StringCalculatorTest {
   void twoCommaSeparatedNumbersReturnTheirSum() {
     assertThat(StringCalculator.add("1,2")).isEqualTo(3);
   }
+
+  @Test
+  void multipleCommaSeparatedNumbersReturnTheirSum() {
+    assertThat(StringCalculator.add("1,2,3,4")).isEqualTo(10);
+  }
 }
