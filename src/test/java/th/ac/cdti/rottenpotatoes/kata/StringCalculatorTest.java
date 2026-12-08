@@ -1,6 +1,7 @@
 package th.ac.cdti.rottenpotatoes.kata;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 
@@ -29,5 +30,12 @@ class StringCalculatorTest {
   @Test
   void newlineAndCommaDelimitersAreSupported() {
     assertThat(StringCalculator.add("1\n2,3")).isEqualTo(6);
+  }
+
+  @Test
+  void rejectsNegativeNumbersListingAllOfThem() {
+    assertThatThrownBy(() -> StringCalculator.add("1,-2,-3"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("negatives not allowed: -2, -3");
   }
 }
