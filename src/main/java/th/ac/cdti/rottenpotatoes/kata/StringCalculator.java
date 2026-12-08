@@ -12,6 +12,9 @@ public final class StringCalculator {
    * @return the sum, or {@code 0} when empty
    */
   public static int add(String input) {
-    return 0;
+    if (input.isEmpty()) {
+      return 0;
+    }
+    return Integer.parseInt(input);
   }
 }

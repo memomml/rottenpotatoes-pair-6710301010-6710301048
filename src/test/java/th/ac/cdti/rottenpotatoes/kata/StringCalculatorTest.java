@@ -10,4 +10,9 @@ class StringCalculatorTest {
   void emptyStringReturnsZero() {
     assertThat(StringCalculator.add("")).isZero();
   }
+
+  @Test
+  void singleNumberReturnsItsValue() {
+    assertThat(StringCalculator.add("1")).isEqualTo(1);
+  }
 }
