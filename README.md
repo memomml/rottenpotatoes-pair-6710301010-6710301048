@@ -71,3 +71,39 @@ Where the tools come from. ทุกรายการดาวน์โหล�
 
 AI policy, level R0: ถามให้ AI อธิบายได้ แต่ห้ามวางcode หรือ test ที่ AI เขียนให้ และให้เขียนบรรทัด `AI used for: … / none` ใน `docs/L1.md`
 (Ask AI to explain, never paste AI-written code or tests; record it in the `AI used for:` line.)
+
+## รันจาก clone ใหม่ (Run from a clean clone)
+
+สิ่งที่ต้องมีบนเครื่อง: **JDK 25**, **Git**, และ **Docker Desktop / Rancher Desktop** (สำหรับ PostgreSQL 17 ผ่าน Docker Compose; การรัน test อย่างเดียวใช้ H2 ในหน่วยความจำโดยไม่ต้องเปิด Docker)
+
+1. **Clone repository และรัน test (ใช้ H2 ในหน่วยความจำ ไม่ต้อง export `.env`):**
+   ```bash
+   git clone https://github.com/memomml/rottenpotatoes-pair-6710301010-6710301048.git
+   cd rottenpotatoes-pair-6710301010-6710301048
+   ./mvnw -B verify        # Windows: .\mvnw.cmd -B verify
+   ```
+2. **สร้างไฟล์ `.env` จาก `.env.example` (git ยกเว้น `.env` ไม่นำเข้า repository):**
+   ```bash
+   cp .env.example .env
+   ```
+   เปิดไฟล์ `.env` แล้วแก้ `change-me` ทั้งสองบรรทัด (`DB_PASSWORD` และ `SPRING_DATASOURCE_PASSWORD`) เป็นรหัสผ่านเดียวกันของคุณ
+3. **เริ่มฐานข้อมูล PostgreSQL 17 ด้วย Docker Compose และรอจนสถานะเป็น `healthy`:**
+   ```bash
+   docker compose up -d
+   docker compose ps
+   ```
+4. **Export ตัวแปรจาก `.env` แล้วรันแอป (Flyway จะ apply migration V1–V3 ให้อัตโนมัติ):**
+   - **macOS / Linux (zsh / bash):**
+     ```bash
+     set -a; source .env; set +a
+     ./mvnw -B spring-boot:run
+     ```
+   - **Windows (PowerShell):**
+     ```powershell
+     Get-Content .env | Where-Object { $_ -and -not $_.StartsWith('#') } | ForEach-Object { $k, $v = $_ -split '=', 2; Set-Item "Env:$k" $v }
+     .\mvnw.cmd -B spring-boot:run
+     ```
+5. **เปิดใช้งานในเบราว์เซอร์:**
+   - หน้ารายการภาพยนตร์: `http://localhost:8080/movies`
+   - หน้าเอกสาร API (Swagger UI): `http://localhost:8080/swagger-ui/index.html`
+   - หยุดแอปด้วย `Ctrl+C` และถ้าต้องการหยุดพร้อมลบ container กับข้อมูลฐานข้อมูลใช้ `docker compose down -v`
