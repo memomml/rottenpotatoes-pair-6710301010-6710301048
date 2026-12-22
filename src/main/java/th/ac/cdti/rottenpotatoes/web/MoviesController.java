@@ -14,7 +14,9 @@ import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
 
-/** Web layer for the movie catalog: lists movies and handles the "new movie" form. */
+/**
+ * Web layer for the movie catalog: lists, shows, creates, edits and deletes movies.
+ */
 @Controller
 @RequestMapping("/movies")
 public class MoviesController {
@@ -66,5 +68,42 @@ public class MoviesController {
   public String show(@PathVariable long id, Model model) {
     model.addAttribute("movie", movies.get(id));
     return "movies/show";
+  }
+
+  /** Shows the edit form filled with the stored movie. */
+  @GetMapping("/{id}/edit")
+  public String editForm(@PathVariable long id, Model model) {
+    model.addAttribute("movieId", id);
+    model.addAttribute("movieForm", MovieForm.from(movies.get(id)));
+    return "movies/edit";
+  }
+
+  /**
+   * Updates an existing movie and redirects to its detail page. An invalid form stays on the edit
+   * page with field errors and nothing is saved.
+   */
+  @PostMapping("/{id}")
+  public String update(
+      @PathVariable long id,
+      @Valid @ModelAttribute("movieForm") MovieForm form,
+      BindingResult errors,
+      Model model,
+      RedirectAttributes redirect) {
+    if (errors.hasErrors()) {
+      model.addAttribute("movieId", id);
+      return "movies/edit";
+    }
+    StoredMovie updated = movies.update(id, form.toMovie());
+    redirect.addFlashAttribute(
+        "notice", "Movie '%s' was updated.".formatted(updated.movie().title()));
+    return "redirect:/movies/" + id;
+  }
+
+  /** Deletes a movie and redirects to the list with a flash notice. */
+  @PostMapping("/{id}/delete")
+  public String delete(@PathVariable long id, RedirectAttributes redirect) {
+    movies.delete(id);
+    redirect.addFlashAttribute("notice", "Movie %d was deleted.".formatted(id));
+    return "redirect:/movies";
   }
 }
